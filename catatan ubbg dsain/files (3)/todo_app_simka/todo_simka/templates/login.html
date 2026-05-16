@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login – To-Do App UBBG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a3de8 0%, #4a6cf7 40%, #2d8fe0 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px);
+            pointer-events: none;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 36px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header { text-align: center; margin-bottom: 28px; }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+        .logo-icon { width: 42px; height: 42px; }
+        .logo-text { font-size: 24px; font-weight: 700; color: #1a1a2e; letter-spacing: -0.5px; }
+        .logo-text span { color: #4a6cf7; }
+        .subtitle { font-size: 12px; color: #888; }
+        .page-title { font-size: 18px; font-weight: 600; color: #1a1a2e; margin-top: 18px; }
+        .page-desc { font-size: 12px; color: #888; margin-top: 4px; }
+
+        .alert {
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 12px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .alert-error { background: #fff0f0; color: #c62828; border: 1px solid #ffc8c8; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 5px; }
+        .form-group input {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 11px 14px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            color: #333;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus {
+            border-color: #4a6cf7;
+            box-shadow: 0 0 0 3px rgba(74,108,247,0.12);
+        }
+        .form-group input::placeholder { color: #aaa; }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #4a6cf7, #6a3de8);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: opacity 0.2s;
+            letter-spacing: 0.3px;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        .divider { text-align: center; margin: 20px 0; font-size: 12px; color: #aaa; }
+        .link-register {
+            display: block;
+            text-align: center;
+            font-size: 13px;
+            color: #4a6cf7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .link-register:hover { text-decoration: underline; }
+
+        .footer { margin-top: 20px; text-align: center; font-size: 11px; color: rgba(255,255,255,0.6); position: relative; z-index: 1; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 42 42" fill="none">
+                <rect width="42" height="42" rx="8" fill="#f0f3ff"/>
+                <path d="M21 8L36 16V20C36 28.8 29.4 37 21 39C12.6 37 6 28.8 6 20V16L21 8Z" fill="#4a6cf7"/>
+                <path d="M15 21L19.5 25.5L27 17" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">TO-DO<span>APP</span></span>
+        </div>
+        <div class="subtitle">Universitas Bina Bangsa Getsempena</div>
+        <div class="page-title">Selamat Datang 👋</div>
+        <div class="page-desc">Masuk ke akun Anda untuk melanjutkan</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/login">
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Masukkan username..." required autofocus>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Masukkan password..." required>
+        </div>
+        <button type="submit" class="btn-primary">Masuk</button>
+    </form>
+
+    <div class="divider">Belum punya akun?</div>
+    <a href="/register" class="link-register">Daftar sekarang →</a>
+</div>
+
+<div class="footer">© 2026 To-Do App UBBG. All rights reserved.</div>
+
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do App – UBBG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif; min-height: 100vh;
+            background: linear-gradient(135deg, #6a3de8 0%, #4a6cf7 40%, #2d8fe0 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px 16px; position: relative; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px);
+            pointer-events: none;
+        }
+        .card {
+            background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            width: 100%; max-width: 540px; padding: 32px 36px; position: relative; z-index: 1;
+        }
+        .header { text-align: center; margin-bottom: 20px; }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; }
+        .logo-icon { width: 40px; height: 40px; }
+        .logo-text { font-size: 24px; font-weight: 700; color: #1a1a2e; letter-spacing: -0.5px; }
+        .logo-text span { color: #4a6cf7; }
+        .subtitle { font-size: 11px; color: #888; }
+
+        .user-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #f5f7ff; border: 1px solid #e0e7ff;
+            border-radius: 8px; padding: 8px 14px; margin-bottom: 14px;
+        }
+        .user-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #444; }
+        .user-avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, #4a6cf7, #6a3de8);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase;
+        }
+        .user-name { font-weight: 600; color: #222; }
+        .bar-actions { display: flex; gap: 6px; align-items: center; }
+
+        #btn-notif {
+            font-size: 11px; font-family: 'Poppins', sans-serif; font-weight: 500;
+            border-radius: 5px; padding: 4px 10px; cursor: pointer;
+            border: 1px solid #c8e6c9; background: #e8f5e9; color: #2e7d32; transition: all 0.2s;
+        }
+        #btn-notif.active { background: #fff0f0; border-color: #ffc8c8; color: #c62828; }
+
+        .btn-logout {
+            font-size: 11px; font-family: 'Poppins', sans-serif; font-weight: 500;
+            color: #888; background: #fff; border: 1px solid #ddd;
+            border-radius: 5px; padding: 4px 10px; cursor: pointer;
+            text-decoration: none; transition: all 0.2s;
+        }
+        .btn-logout:hover { background: #f0f3ff; color: #4a6cf7; border-color: #c5d0fa; }
+
+        .alert { border-radius: 6px; padding: 10px 14px; font-size: 12px; margin-bottom: 10px; text-align: center; }
+        .alert-error   { background: #fff0f0; color: #c62828; border: 1px solid #ffc8c8; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+
+        /* Deadline banners */
+        .notif-banner {
+            border-radius: 8px; padding: 10px 14px; font-size: 12px;
+            margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.5;
+        }
+        .notif-banner.danger  { background: #fff0f0; border: 1px solid #ffc8c8; color: #c62828; }
+        .notif-banner.warning { background: #fff8e1; border: 1px solid #ffe082; color: #e65100; }
+        .notif-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+        .notif-text strong { display: block; margin-bottom: 1px; }
+
+        /* Form */
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 600; color: #555; margin-bottom: 4px; }
+        .form-group input {
+            width: 100%; border: 1px solid #ddd; border-radius: 6px;
+            padding: 10px 12px; font-family: 'Poppins', sans-serif; font-size: 13px;
+            color: #333; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus { border-color: #4a6cf7; box-shadow: 0 0 0 3px rgba(74,108,247,0.12); }
+        .form-group input::placeholder { color: #bbb; }
+        .btn-simpan {
+            width: 100%; background: linear-gradient(135deg, #4a6cf7, #6a3de8);
+            color: #fff; border: none; border-radius: 6px; padding: 11px;
+            font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600;
+            cursor: pointer; margin-top: 4px; transition: opacity 0.2s;
+        }
+        .btn-simpan:hover { opacity: 0.9; }
+
+        hr { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+
+        /* Task list */
+        .task-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .task-header-title { font-size: 13px; font-weight: 600; color: #333; }
+        .task-count-badge { background: #4a6cf7; color: #fff; font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+        .task-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+        .task-item {
+            display: flex; align-items: center; gap: 10px;
+            border: 1px solid #eee; border-radius: 8px; padding: 11px 13px;
+            transition: box-shadow 0.2s; position: relative; padding-left: 17px;
+        }
+        .task-item:hover { box-shadow: 0 2px 10px rgba(74,108,247,0.1); border-color: #c5d0fa; }
+        .task-item::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 4px; border-radius: 8px 0 0 8px;
+        }
+        .task-item.status-upcoming::before { background: #4a6cf7; }
+        .task-item.status-tomorrow::before { background: #ff9800; }
+        .task-item.status-today::before    { background: #f44336; }
+        .task-item.status-overdue::before  { background: #bdbdbd; }
+        .task-num {
+            background: #f0f3ff; color: #4a6cf7; font-size: 10px; font-weight: 700;
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .task-info { flex: 1; min-width: 0; }
+        .task-title { font-size: 13px; font-weight: 500; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .task-title.overdue { color: #bbb; text-decoration: line-through; }
+        .task-meta { display: flex; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+        .task-date { font-size: 11px; color: #888; }
+        .task-time { font-size: 11px; color: #888; }
+        .status-badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+        .badge-upcoming { background: #e8eeff; color: #4a6cf7; }
+        .badge-tomorrow { background: #fff3e0; color: #e65100; }
+        .badge-today    { background: #ffebee; color: #c62828; }
+        .badge-overdue  { background: #f5f5f5; color: #9e9e9e; }
+        .btn-hapus {
+            font-size: 11px; font-family: 'Poppins', sans-serif; font-weight: 500;
+            color: #e53935; background: #fff0f0; border: 1px solid #ffc8c8;
+            border-radius: 5px; padding: 4px 10px; cursor: pointer;
+            text-decoration: none; transition: background 0.2s; white-space: nowrap;
+        }
+        .btn-hapus:hover { background: #ffe0e0; }
+        .empty-state { text-align: center; padding: 24px 0; color: #bbb; font-size: 13px; }
+        .footer { margin-top: 18px; text-align: center; font-size: 11px; color: rgba(255,255,255,0.6); position: relative; z-index: 1; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 42 42" fill="none">
+                <rect width="42" height="42" rx="8" fill="#f0f3ff"/>
+                <path d="M21 8L36 16V20C36 28.8 29.4 37 21 39C12.6 37 6 28.8 6 20V16L21 8Z" fill="#4a6cf7"/>
+                <path d="M15 21L19.5 25.5L27 17" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">TO-DO<span>APP</span></span>
+        </div>
+        <div class="subtitle">Universitas Bina Bangsa Getsempena</div>
+    </div>
+
+    <div class="user-bar">
+        <div class="user-info">
+            <div class="user-avatar">{{ username[0] }}</div>
+            <span>Halo, <span class="user-name">{{ username }}</span>!</span>
+        </div>
+        <div class="bar-actions">
+            <button id="btn-notif" onclick="toggleNotif()">🔔 Aktifkan Notif</button>
+            <a href="/logout" class="btn-logout">Keluar</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- Banner otomatis untuk tugas hari ini & besok -->
+    {% for task in tasks %}
+        {% if task.status == 'today' %}
+        <div class="notif-banner danger">
+            <span class="notif-icon">🔴</span>
+            <div class="notif-text">
+                <strong>Deadline Hari Ini!</strong>
+                "{{ task.title }}"{% if task.time %} — pukul {{ task.time }}{% endif %}
+            </div>
+        </div>
+        {% elif task.status == 'tomorrow' %}
+        <div class="notif-banner warning">
+            <span class="notif-icon">⚠️</span>
+            <div class="notif-text">
+                <strong>Deadline Besok!</strong>
+                "{{ task.title }}"{% if task.time %} — pukul {{ task.time }}{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+
+    <form method="POST" action="/add">
+        <div class="form-group">
+            <label>Nama Tugas</label>
+            <input type="text" name="task" placeholder="Masukkan nama tugas..." required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Tanggal Deadline</label>
+                <input type="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label>Jam Upload (opsional)</label>
+                <input type="time" name="time">
+            </div>
+        </div>
+        <button type="submit" class="btn-simpan">＋ Simpan Tugas</button>
+    </form>
+
+    <hr>
+
+    <div class="task-header">
+        <span class="task-header-title">Daftar Tugas</span>
+        <span class="task-count-badge">{{ tasks|length }} tugas</span>
+    </div>
+
+    {% if tasks %}
+    <ul class="task-list">
+        {% for task in tasks %}
+        <li class="task-item status-{{ task.status }}">
+            <div class="task-num">{{ loop.index }}</div>
+            <div class="task-info">
+                <div class="task-title{% if task.status == 'overdue' %} overdue{% endif %}">
+                    {{ task.title }}
+                </div>
+                <div class="task-meta">
+                    <span class="task-date">📅 {{ task.date }}</span>
+                    {% if task.time %}<span class="task-time">⏰ {{ task.time }}</span>{% endif %}
+                </div>
+            </div>
+            <span class="status-badge badge-{{ task.status }}">
+                {% if task.status == 'overdue' %}Terlewat
+                {% elif task.status == 'today' %}Hari ini!
+                {% elif task.status == 'tomorrow' %}Besok!
+                {% else %}Mendatang{% endif %}
+            </span>
+            <a href="/delete/{{ task.id }}" class="btn-hapus"
+               onclick="return confirm('Hapus tugas ini?')">Hapus</a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">📭 Belum ada tugas. Tambahkan tugas pertamamu!</div>
+    {% endif %}
+</div>
+
+<div class="footer">© 2026 To-Do App UBBG. All rights reserved.</div>
+
+<script>
+const VAPID_PUBLIC_KEY = "{{ vapid_public_key }}";
+const btn = document.getElementById('btn-notif');
+let swReg = null;
+
+function urlBase64ToUint8Array(b64) {
+    const pad = '='.repeat((4 - b64.length % 4) % 4);
+    const raw = atob((b64 + pad).replace(/-/g,'+').replace(/_/g,'/'));
+    return new Uint8Array([...raw].map(c => c.charCodeAt(0)));
+}
+
+async function initSW() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        btn.title = 'Browser tidak mendukung push notification';
+        return;
+    }
+    try {
+        swReg = await navigator.serviceWorker.register('/sw.js');
+        const sub = await swReg.pushManager.getSubscription();
+        if (sub) {
+            btn.textContent = '🔕 Nonaktifkan Notif';
+            btn.classList.add('active');
+        }
+    } catch(e) { console.warn('SW error:', e); }
+}
+
+async function toggleNotif() {
+    if (!swReg) { alert('Service worker belum siap, coba refresh.'); return; }
+    const existing = await swReg.pushManager.getSubscription();
+    if (existing) {
+        await existing.unsubscribe();
+        await fetch('/unsubscribe', { method: 'POST' });
+        btn.textContent = '🔔 Aktifkan Notif';
+        btn.classList.remove('active');
+    } else {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { alert('Izin notifikasi ditolak oleh browser.'); return; }
+        const sub = await swReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+        await fetch('/subscribe', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(sub)
+        });
+        btn.textContent = '🔕 Nonaktifkan Notif';
+        btn.classList.add('active');
+    }
+}
+
+initSW();
+</script>
+</body>
+</html>
